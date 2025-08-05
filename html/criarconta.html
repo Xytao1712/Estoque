@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criar Conta</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=DM+Sans:400,700&display=swap">
+    <style>
+        body {
+            background: #fffbf5;
+            margin: 0;
+            font-family: 'DM Sans', Arial, sans-serif;
+            min-height: 100vh;
+            position: relative;
+        }
+        .confete-choco {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 1100px;
+            max-width: 98vw;
+            height: auto;
+            z-index: 1;
+            pointer-events: none;
+            display: block;
+            opacity: 1;
+            filter: drop-shadow(0 4px 32px rgba(215,168,110,0.18));
+            transition: width 0.3s, top 0.3s, left 0.3s;
+        }
+        .container {
+            max-width: 420px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 24px;
+            box-shadow: 0 4px 32px rgba(46,46,56,0.07);
+            padding: 48px 32px 32px 32px;
+            margin-top: 80px;
+            position: relative;
+            z-index: 2;
+            width: 90vw;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+        h1 {
+            font-family: 'Poppins', Arial, sans-serif;
+            font-size: 2.1rem;
+            color: #4e342e;
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        label {
+            display: block;
+            font-size: 1.1rem;
+            color: #4e342e;
+            margin-bottom: 8px;
+            font-family: 'DM Sans', Arial, sans-serif;
+        }
+        input[type="text"], input[type="email"], input[type="password"] {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1.5px solid #e7c7a0;
+            font-size: 1.1rem;
+            margin-bottom: 18px;
+            font-family: 'DM Sans', Arial, sans-serif;
+            background: #fffbf5;
+            color: #4e342e;
+            box-sizing: border-box;
+            min-width: 0;
+        }
+        input[type="submit"] {
+            width: 100%;
+            background: linear-gradient(90deg, #d7a86e 60%, #e7c7a0 100%);
+            color: #fff;
+            border: none;
+            border-radius: 18px;
+            padding: 16px 0;
+            font-size: 1.25rem;
+            font-family: 'Poppins', Arial, sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            box-shadow: 0 2px 16px rgba(215,168,110,0.10);
+            letter-spacing: 0.01em;
+            transition: filter 0.2s, box-shadow 0.2s;
+        }
+        input[type="submit"]:hover {
+            filter: brightness(0.97);
+            box-shadow: 0 4px 24px rgba(215,168,110,0.18);
+        }
+        .login-link {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            color: #b08a5a;
+            font-size: 1rem;
+            text-decoration: none;
+            font-family: 'DM Sans', Arial, sans-serif;
+        }
+        .login-link:hover {
+            color: #d7a86e;
+            text-decoration: underline;
+        }
+        @media (max-width: 900px) {
+            .container {
+                max-width: 98vw;
+                padding: 32px 4vw 24px 4vw;
+                margin-top: 40px;
+            }
+            .confete-choco {
+                width: 500px;
+            }
+            h1 {
+                font-size: 1.5rem;
+            }
+        }
+        @media (max-width: 700px) {
+            .container {
+                margin-top: 24px;
+                padding: 24px 2vw 16px 2vw;
+            }
+            .confete-choco {
+                width: 260px;
+            }
+            h1 {
+                font-size: 1.2rem;
+            }
+            input[type="text"], input[type="email"], input[type="password"] {
+                font-size: 1rem;
+                padding: 10px 10px;
+            }
+            input[type="submit"] {
+                font-size: 1.05rem;
+                padding: 12px 0;
+            }
+        }
+        @media (max-width: 500px) {
+            .container {
+                margin-top: 8px;
+                padding: 10px 1vw 8px 1vw;
+                border-radius: 10px;
+            }
+            .confete-choco {
+                width: 120px;
+            }
+            h1 {
+                font-size: 1rem;
+            }
+            label {
+                font-size: 0.95rem;
+            }
+            input[type="text"], input[type="email"], input[type="password"] {
+                font-size: 0.95rem;
+                padding: 8px 6px;
+            }
+            input[type="submit"] {
+                font-size: 0.95rem;
+                padding: 8px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="login.html" class="btn-voltar" title="Voltar para login">
+        <img src="../imagens/voltar.png" alt="Voltar" style="width:79px;height:79px;object-fit:contain;display:block;" />
+    </a>
+    <img class="confete-choco" src="../imagens/choco-splash.png" alt="Confete de chocolate">
+    
+    <div class="container">
+        <h1>Criar Conta</h1>
+        <form>
+            <label for="razao">Razão Social</label>
+            <input type="text" id="razao" name="razao" required>
+            <label for="cnpj">CNPJ</label>
+            <input type="text" id="cnpj" name="cnpj" placeholder="00.000.000/0000-00" required pattern="\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" name="email" required>
+            <label for="senha">Senha</label>
+            <input type="password" id="senha" name="senha" required>
+            <input type="submit" value="Criar Conta">
+        </form>
+        <a class="login-link" href="login.html">Já tem uma conta? Entrar</a>
+    </div>
+</body>
+</html>

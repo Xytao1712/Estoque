@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel - Estoque</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=DM+Sans:400,700&display=swap">
+    <style>
+        /* Responsividade geral do painel */
+        @media (max-width: 1100px) {
+            .main-content {
+                padding: 18px 1vw 0 1vw;
+            }
+            .top-chips .chip {
+                font-size: 1.1rem;
+                padding: 12px 0;
+            }
+        }
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 64px;
+                padding-top: 8px;
+            }
+            .main-content {
+                margin-left: 64px;
+                padding: 10px 1vw 0 1vw;
+                border-radius: 12px 0 0 0;
+            }
+            .top-chips .chip {
+                font-size: 1rem;
+                padding: 10px 0;
+            }
+            .ordem-btn {
+                font-size: 1rem;
+                padding: 12px 0;
+            }
+        }
+        @media (max-width: 700px) {
+            .sidebar {
+                width: 48px;
+                padding-top: 4px;
+            }
+            .main-content {
+                margin-left: 48px;
+                padding: 6px 0.5vw 0 0.5vw;
+                border-radius: 8px 0 0 0;
+            }
+            .notificacoes-header .bell {
+                width: 28px;
+                height: 28px;
+            }
+            .notificacoes-header .bell img {
+                width: 16px;
+                height: 16px;
+            }
+            .notificacoes-header .title {
+                font-size: 1rem;
+            }
+            .confete-top {
+                width: 60px;
+            }
+            .notificacoes-box {
+                border-radius: 6px;
+                padding-left: 1vw;
+                padding-right: 1vw;
+                margin-left: 0;
+                margin-right: 0;
+            }
+            .notificacoes-header {
+                margin-left: 2px;
+                margin-right: 2px;
+                gap: 4px;
+            }
+            .notificacoes-content {
+                font-size: 0.9rem;
+                padding: 6px 0;
+            }
+            .sidebar .icon-btn img {
+                width: 18px;
+                height: 18px;
+            }
+        }
+        @media (max-width: 500px) {
+            .main-content {
+                margin-left: 0;
+                border-radius: 0;
+                padding: 2px 0.5vw 0 0.5vw;
+            }
+            .sidebar {
+                display: none;
+            }
+            .notificacoes-box {
+                border-radius: 2px;
+                padding-left: 0.5vw;
+                padding-right: 0.5vw;
+            }
+            .ordem-btn {
+                font-size: 0.9rem;
+                padding: 8px 0;
+            }
+        }
+        /* Responsividade para tabela de notificações */
+        .notificacoes-table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .notificacoes-table {
+            min-width: 480px;
+        }
+        @media (max-width: 700px) {
+            .notificacoes-table {
+                min-width: 380px;
+                font-size: 0.95rem;
+            }
+        }
+        @media (max-width: 500px) {
+            .notificacoes-table {
+                min-width: 320px;
+                font-size: 0.85rem;
+            }
+            .notificacoes-table th, .notificacoes-table td {
+                padding-left: 8px;
+                padding-right: 8px;
+            }
+            .notificacoes-table .chip {
+                padding: 8px 12px;
+                min-width: 75px;
+            }
+        }
+        body {
+            background: #fffbf5;
+            margin: 0;
+            font-family: 'DM Sans', Arial, sans-serif;
+        }
+        .sidebar {
+            position: fixed;
+            left: 0; top: 0; bottom: 0;
+            width: 110px;
+            background: #4e342e;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 32px;
+            z-index: 10;
+        }
+        .sidebar .avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .sidebar .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .sidebar .user-label {
+            color: #fff;
+            font-size: 1.05rem;
+            margin-bottom: 32px;
+            text-align: center;
+            font-family: 'DM Sans', Arial, sans-serif;
+        }
+        .sidebar .icon-btn {
+            background: none;
+            border: none;
+            margin: 18px 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sidebar .icon-btn img {
+            width: 32px;
+            height: 32px;
+            filter: brightness(0) invert(1);
+            transition: filter 0.2s;
+        }
+        .sidebar .icon-btn:hover img {
+            /* cor exata #d7a86e */
+            filter: invert(81%) sepia(24%) saturate(1012%) hue-rotate(353deg) brightness(92%) contrast(97%) !important;
+        }
+        .sidebar .logout {
+            margin-top: auto;
+            margin-bottom: 32px;
+        }
+        .main-content {
+            margin-left: 110px;
+            padding: 36px 48px 0 48px;
+            min-height: 100vh;
+            position: relative;
+            background: #fff;
+            border-radius: 32px 0 0 0;
+        }
+        .top-chips {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 18px;
+        }
+        .top-chips .chip {
+            background: #4e342e;
+            color: #fff;
+            font-family: 'Poppins', Arial, sans-serif;
+            font-size: 1.35rem;
+            font-weight: 600;
+            border-radius: 16px;
+            padding: 18px 0;
+            width: 100%;
+            text-align: center;
+            margin-bottom: 0;
+        }
+        .select-label {
+            font-size: 1.25rem;
+            color: #4e342e;
+            margin-bottom: 18px;
+            margin-left: 12px;
+            font-family: 'DM Sans', Arial, sans-serif;
+        }
+        .notificacoes-box {
+            background: #fffbf5;
+            border-radius: 22px;
+            border: 2px solid #4e342e;
+            padding: 24px 2vw 18px 2vw;
+            margin-top: 18px;
+            box-shadow: 0 2px 16px rgba(46,46,56,0.04);
+            max-width: 100%;
+            width: 100%;
+            margin-bottom: 32px;
+            position: relative;
+            display: block;
+            overflow-wrap: break-word;
+            word-break: break-word;
+            box-sizing: border-box;
+            min-width: 0;
+        }
+        @media (max-width: 1200px) {
+            .main-content {
+                padding: 24px 2vw 0 2vw;
+            }
+            .notificacoes-box {
+                max-width: 100vw;
+            }
+        }
+        @media (max-width: 900px) {
+            .notificacoes-box {
+                max-width: 100vw;
+                border-radius: 10px;
+            }
+        }
+        @media (max-width: 700px) {
+            .sidebar {
+                width: 64px;
+                padding-top: 12px;
+            }
+            .main-content {
+                margin-left: 64px;
+                padding: 16px 2vw 0 2vw;
+            }
+            .notificacoes-header .bell {
+                width: 38px;
+                height: 38px;
+            }
+            .notificacoes-header .bell img {
+                width: 22px;
+                height: 22px;
+            }
+            .notificacoes-header .title {
+                font-size: 1.2rem;
+            }
+            .confete-top {
+                width: 90px;
+            }
+            .notificacoes-box {
+                max-width: 100vw;
+                border-radius: 10px;
+                padding-left: 3vw;
+                padding-right: 3vw;
+                margin-left: 0;
+                margin-right: 0;
+            }
+            .notificacoes-header {
+                margin-left: 8px;
+                margin-right: 8px;
+                gap: 6px;
+            }
+            .notificacoes-content {
+                font-size: 1rem;
+                padding: 12px 0;
+            }
+            .sidebar .icon-btn img {
+                width: 22px;
+                height: 22px;
+            }
+        }
+        @media (max-width: 600px) {
+            .notificacoes-box {
+                max-width: 100vw;
+                border-radius: 6px;
+                padding-left: 1vw;
+                padding-right: 1vw;
+            }
+            .notificacoes-header, .notificacoes-content {
+                padding-left: 1vw;
+                padding-right: 1vw;
+            }
+            .notificacoes-header .title {
+                font-size: 1rem;
+            }
+            .notificacoes-header .bell {
+                width: 28px;
+                height: 28px;
+            }
+            .notificacoes-header .bell img {
+                width: 16px;
+                height: 16px;
+            }
+            .notificacoes-content {
+                font-size: 0.95rem;
+                padding: 8px 0;
+            }
+        }
+        @media (max-width: 500px) {
+            .notificacoes-box {
+                border-radius: 4px;
+                padding-left: 0.5vw;
+                padding-right: 0.5vw;
+            }
+            .notificacoes-header {
+                margin-left: 2px;
+                margin-right: 2px;
+            }
+            .notificacoes-content {
+                font-size: 0.9rem;
+                padding: 6px 0;
+            }
+        }
+        /* Barra de rolagem personalizada apenas na caixa de notificações */
+        .notificacoes-content::-webkit-scrollbar {
+            width: 8px;
+            background: transparent;
+        }
+        .notificacoes-content::-webkit-scrollbar-thumb {
+            background: #d7a86e;
+            border-radius: 8px;
+        }
+        .notificacoes-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        /* Firefox */
+        .notificacoes-content {
+            scrollbar-width: thin;
+            scrollbar-color: #d7a86e transparent;
+        }
+        .notificacoes-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-left: 32px;
+            margin-bottom: 8px;
+            padding: 0;
+            justify-content: flex-start;
+            padding: 0;
+            justify-content: flex-start;
+        }
+        .notificacoes-header .bell {
+            width: 64px;
+            height: 64px;
+            background: #e7c7a0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 8px;
+        }
+        .notificacoes-header .bell img {
+            width: 38px;
+            height: 38px;
+        }
+        .notificacoes-header .title {
+            font-size: 2.1rem;
+            color: #4e342e;
+            font-family: 'DM Sans', Arial, sans-serif;
+            font-weight: 600;
+        }
+        .notificacoes-header .bell img {
+            width: 38px;
+            height: 38px;
+        }
+        .notificacoes-header .title {
+            font-size: 2.1rem;
+            color: #4e342e;
+            font-family: 'DM Sans', Arial, sans-serif;
+            font-weight: 600;
+        }
+        .notificacoes-content {
+            padding: 18px 0;
+            text-align: center;
+            color: #b08a5a;
+            font-size: 1.25rem;
+            font-family: 'DM Sans', Arial, sans-serif;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+            transition: background 0.2s;
+            width: 100%;
+            max-height: 340px;
+            overflow-y: auto;
+            display: block;
+        }
+        .notificacoes-content:hover {
+            background: #f5e7d6;
+        }
+        .notificacoes-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 12px;
+            margin-top: 12px;
+            table-layout: fixed;
+        }
+        .notificacoes-table thead th {
+           position: sticky;
+            top: 0;
+            background: #fffbf5;
+            z-index: 2;
+        }
+        .notificacoes-table th, .notificacoes-table td {
+            font-family: 'DM Sans', Arial, sans-serif;
+            font-size: 1.15rem;
+            color: #4e342e;
+            font-weight: 500;
+            text-align: center;
+            vertical-align: middle;
+            padding: 12px 0;
+        }
+        .notificacoes-table th {
+            color: #b08a5a;
+            font-weight: 600;
+        }
+        .notificacoes-table .chip-col {
+            padding-left: 0;
+        }
+        .notificacoes-table .chip {
+            margin: 0 auto;
+        }
+        .notificacoes-table .row td:last-child {
+            justify-content: flex-end;
+        }
+        .notificacoes-table .chip {
+            background: rgba(231,199,160,0.95);
+            color: #4e342e;
+            font-family: 'DM Sans', Arial, sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 12px;
+            padding: 8px 18px;
+            min-width: 90px;
+            display: inline-block;
+            text-align: center;
+            margin: 0 12px 0 0;
+        }
+
+        .notificacoes-content:hover {
+            background: #f5e7d6;
+        }
+        .notificacoes-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 12px;
+            margin-top: 12px;
+            table-layout: fixed;
+        }
+        .notificacoes-table thead th {
+           position: sticky;
+            top: 0;
+            background: #fffbf5;
+            z-index: 2;
+        }
+        .notificacoes-table th {
+            font-family: 'DM Sans', Arial, sans-serif;
+            font-size: 1.15rem;
+            color: #b08a5a;
+            font-weight: 600;
+            text-align: left;
+            padding: 0 0 8px 24px;
+        }
+        .notificacoes-table td {
+            font-family: 'DM Sans', Arial, sans-serif;
+            font-size: 1.15rem;
+            color: #4e342e;
+            padding: 0 0 0 24px;
+        }
+        .notificacoes-table .row td:last-child {
+            justify-content: flex-end;
+        }
+        .notificacoes-table .chip {
+            background: rgba(231,199,160,0.95);
+            color: #4e342e;
+            font-family: 'DM Sans', Arial, sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 12px;
+            padding: 8px 18px;
+            min-width: 90px;
+            display: inline-block;
+            text-align: center;
+            margin: 0 12px 0 0;
+        }
+
+        .ordem-btn {
+            width: 100%;
+            max-width: 520px;
+            background: #e7c7a0;
+            color: #fff;
+            border: none;
+            border-radius: 24px;
+            padding: 18px 0;
+            font-size: 1.35rem;
+            font-family: 'Poppins', Arial, sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 0 auto;
+            display: block;
+            margin-top: 18px;
+            transition: filter 0.2s;
+        }
+        .ordem-btn:hover {
+            filter: brightness(0.95);
+            transition: filter 0.2s;
+        }
+        .ordem-btn:hover {
+            filter: brightness(0.95);
+        }
+.confete-top {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 423px;
+    height: auto;
+    z-index: -1;
+    pointer-events: none;
+    display: block;
+    opacity: 1;
+    filter: brightness(1.18) drop-shadow(0 4px 32px rgba(215,168,110,0.18));
+}
+        @media (max-width: 900px) {
+            .confete-top {
+                width: 120px;
+            }
+        }
+        @media (max-width: 600px) {
+            .confete-top {
+                width: 80px;
+            }
+        }
+        @media (max-width: 1200px) {
+            .main-content {
+                padding: 24px 2vw 0 2vw;
+            }
+            .notificacoes-box {
+                max-width: 100vw;
+            }
+            .confete-top {
+                width: 180px;
+                z-index: 1;
+            }
+        }
+        @media (max-width: 900px) {
+            .notificacoes-box {
+                max-width: 100vw;
+                border-radius: 10px;
+            }
+        }
+        @media (max-width: 700px) {
+            .sidebar {
+                width: 64px;
+                padding-top: 12px;
+            }
+            .sidebar {
+                width: 64px;
+                padding-top: 12px;
+            }
+            .main-content {
+                margin-left: 64px;
+                padding: 16px 2vw 0 2vw;
+            }
+            .notificacoes-header .bell {
+                width: 38px;
+                height: 38px;
+            }
+            .notificacoes-header .bell img {
+                width: 22px;
+                height: 22px;
+            }
+            .notificacoes-header .title {
+                font-size: 1.2rem;
+            }
+            .confete-top {
+                width: 90px;
+                z-index: 1;
+            }
+            .notificacoes-box {
+                max-width: 100vw;
+                border-radius: 10px;
+                padding-left: 3vw;
+                padding-right: 3vw;
+                margin-left: 0;
+                margin-right: 0;
+            }
+            .notificacoes-header {
+                margin-left: 8px;
+                margin-right: 8px;
+                gap: 6px;
+            }
+            .notificacoes-content {
+                font-size: 1rem;
+                padding: 12px 0;
+            }
+            .sidebar .icon-btn img {
+                width: 22px;
+                height: 22px;
+                z-index: 1;
+            }
+            .notificacoes-box {
+                max-width: 100vw;
+                border-radius: 10px;
+                padding-left: 3vw;
+                padding-right: 3vw;
+                margin-left: 0;
+                margin-right: 0;
+            }
+            .notificacoes-header {
+                margin-left: 8px;
+                margin-right: 8px;
+                gap: 6px;
+            }
+            .notificacoes-content {
+                font-size: 1rem;
+                padding: 12px 0;
+            }
+            .sidebar .icon-btn img {
+                width: 22px;
+                height: 22px;
+            }
+        }
+        @media (max-width: 600px) {
+            .notificacoes-box {
+                max-width: 100vw;
+                border-radius: 6px;
+                padding-left: 1vw;
+                padding-right: 1vw;
+            }
+            .notificacoes-header, .notificacoes-content {
+                padding-left: 1vw;
+                padding-right: 1vw;
+            }
+            .notificacoes-header .title {
+                font-size: 1rem;
+            }
+            .notificacoes-header .bell {
+                width: 28px;
+                height: 28px;
+            }
+            .notificacoes-header .bell img {
+                width: 16px;
+                height: 16px;
+            }
+            .notificacoes-content {
+                font-size: 0.95rem;
+                padding: 8px 0;
+            }
+        }
+        @media (max-width: 500px) {
+            .notificacoes-box {
+                border-radius: 4px;
+                padding-left: 0.5vw;
+                padding-right: 0.5vw;
+            }
+            .notificacoes-header {
+                margin-left: 2px;
+                margin-right: 2px;
+            }
+            .notificacoes-content {
+                font-size: 0.9rem;
+                padding: 6px 0;
+            }
+        @media (max-width: 700px) {
+            .notificacoes-table {
+                min-width: 380px;
+                font-size: 0.95rem;
+            }
+            .notificacoes-table .row {
+                border-radius: 10px;
+                min-height: 48px;
+                padding: 0;
+            }
+            .notificacoes-table th {
+                padding-left: 10px;
+            }
+            .notificacoes-table td {
+                font-size: 0.9rem;
+                padding-left: 10px;
+            }
+            .notificacoes-table .chip {
+                padding: 6px 10px;
+                min-width: 60px;
+                font-size: 0.9rem;
+            }
+        }
+        @media (max-width: 500px) {
+            .notificacoes-table {
+                min-width: 320px;
+                font-size: 0.85rem;
+            }
+            .notificacoes-table .row {
+                border-radius: 6px;
+                min-height: 40px;
+                padding: 0;
+            }
+            .notificacoes-table th {
+                padding-left: 4px;
+            }
+            .notificacoes-table td {
+                font-size: 0.8rem;
+                padding-left: 4px;
+            }
+            .notificacoes-table .chip {
+                padding: 4px 6px;
+                min-width: 40px;
+                font-size: 0.8rem;
+            }
+        }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="avatar"><img src="https://img.icons8.com/ios-filled/100/landscape.png" alt="Avatar"></div>
+        <div class="user-label">Olá,<br>Usuário!</div>
+        <button class="icon-btn" style="margin-top: 64px;"><img src="https://img.icons8.com/ios-filled/100/user-male-circle.png" alt="Perfil"></button>
+        <div style="flex:0.22"></div>
+        <button class="icon-btn" style="margin-bottom: 10px;"><img src="https://img.icons8.com/ios-filled/100/combo-chart.png" alt="Estoque"></button>
+        <button class="icon-btn logout" style="margin-bottom:52px;">
+            <img src="https://img.icons8.com/ios-filled/100/logout-rounded-left.png" alt="Sair">
+        </button>
+    </div>
+    <div class="main-content">
+        <div class="select-label">Selecione para abrir</div>
+        <div class="top-chips" style="display: flex; align-items: flex-start; gap: 24px; position: relative;">
+            <div style="display: flex; flex-direction: column; align-items: flex-start; position: relative; width: 100%;">
+                <a href="extrato-estoque.html" style="width: 100%; text-decoration: none;">
+                    <button class="chip" type="button" style="width: 100%; cursor: pointer;">Extrato do estoque</button>
+                </a>
+            </div>
+        </div>
+        <div class="notificacoes-box" id="notificacoesBox">
+            <div class="notificacoes-header">
+                <div class="bell"><img src="https://img.icons8.com/ios-filled/100/bell.png" alt="Notificações"></div>
+                <div class="title">Notificações<span id="notificacoes-count"></span></div>
+            </div>
+            <button class="notificacoes-content" id="notificacoesContent">
+                Nenhuma notificação no momento.<br>As notificações aparecerão aqui quando houver itens cadastrados.
+            </button>
+        </div>
+        <button class="ordem-btn">Ordem de pedido</button>
+    </div>
+    <script>
+        // Sincroniza avatar e nome do usuário com dados do perfil.html
+        window.addEventListener('DOMContentLoaded', function() {
+            try {
+                var img = localStorage.getItem('perfil_imagem');
+                if (img) {
+                    var avatar = document.querySelector('.sidebar .avatar img');
+                    if (avatar) avatar.src = img;
+                }
+                var razao = localStorage.getItem('perfil_razao');
+                if (razao) {
+                    var label = document.querySelector('.sidebar .user-label');
+                    if (label) label.innerHTML = 'Olá,<br>' + razao + '!';
+                }
+            } catch (e) {}
+        });
+        // Exemplo: altere este valor para simular notificações
+        var notificacoes = [
+            `<div class="notificacoes-table-responsive"><table class="notificacoes-table">
+                <thead>
+                    <tr>
+<th style="text-align: center;">Prateleira - Estante</th>
+<th style="text-align: center;">Código Prod.</th>
+<th style="text-align: center;"> Item </th>
+<th style="text-align: center;">Quantidade</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="row">
+                        <td class="chip-col"><span class="chip">001A-01A</span></td>
+                        <td>001aa</td>
+                        <td>Trufas</td>
+                        <td>09/20</td>
+                    </tr>
+                    <tr class="row">
+                        <td class="chip-col"><span class="chip">031B-002B</span></td>
+                        <td>051aa</td>
+                        <td>Barra Colors</td>
+                        <td>12/20</td>
+                    </tr>
+                </tbody>
+            </table></div>`
+        ];
+        var countSpan = document.getElementById('notificacoes-count');
+        var notificacoesBox = document.getElementById('notificacoesBox');
+        var notificacoesContent = document.getElementById('notificacoesContent');
+        function renderNotificacoes() {
+            if (notificacoes.length > 0) {
+                // Conta o número de linhas <tr class="row"> dentro do HTML da notificação
+                var tempDiv = document.createElement('div');
+                tempDiv.innerHTML = notificacoes.map(function(n){return n;}).join('');
+                var rows = tempDiv.querySelectorAll('tr.row');
+                countSpan.textContent = '(' + rows.length + ')';
+                notificacoesContent.innerHTML = notificacoes.map(function(n){return n;}).join('<br>');
+            } else {
+                countSpan.textContent = '';
+                notificacoesContent.innerHTML = 'Nenhuma notificação no momento.<br>As notificações aparecerão aqui quando houver itens cadastrados.';
+            }
+        }
+        renderNotificacoes();
+        notificacoesContent.onclick = function() {
+            notificacoes.push('Nova notificação ' + (notificacoes.length + 1));
+            renderNotificacoes();
+        };
+
+        // Redireciona para login.html ao clicar no botão sair
+        document.querySelector('.icon-btn.logout').addEventListener('click', function(e) {
+            e.preventDefault();
+            window.location.href = 'login.html';
+        });
+        // Redireciona para perfil.html ao clicar no ícone de perfil
+        var perfilBtn = document.querySelectorAll('.icon-btn')[0];
+        if (perfilBtn) {
+            perfilBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                window.location.href = 'perfil.html';
+            });
+        }
+        // Redireciona para estoque.html ao clicar no ícone de estoque
+        var estoqueBtn = document.querySelectorAll('.icon-btn')[1];
+        if (estoqueBtn) {
+            estoqueBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                window.location.href = 'estoque.html';
+            });
+        }
+    </script>
+</body>
+</html>

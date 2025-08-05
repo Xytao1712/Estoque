@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dados da Empresa</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --main-bg: #fff;
+            --box-bg: #e9dbcb;
+            --brown: #8b6c5c;
+            --brown-dark: #6d4c3d;
+            --white: #fff;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--main-bg);
+            font-family: 'Montserrat', Arial, sans-serif;
+            color: var(--brown-dark);
+            min-height: 100vh;
+        }
+        .header-bar {
+            background: var(--brown);
+            color: var(--white);
+            border-radius: 20px;
+            margin: 30px 24px 0 24px;
+            padding: 0 0 0 0;
+            display: flex;
+            align-items: center;
+            height: 60px;
+            justify-content: center;
+            position: relative;
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+        .back-btn {
+            position: absolute;
+            left: 24px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            box-shadow: none;
+            outline: none;
+            cursor: pointer;
+            font-size: 2rem;
+            color: var(--brown-dark);
+            width: auto;
+            height: auto;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s;
+        }
+        .back-btn:hover, .back-btn:focus {
+            color: var(--brown);
+            text-decoration: underline;
+        }
+        
+        .main-box {
+            background: var(--box-bg);
+            border-radius: 20px;
+            margin: 32px 24px 0 24px;
+            padding: 32px 32px 24px 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .main-box h2 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            margin: 0 0 24px 10%;
+            color: var(--brown-dark);
+        }
+        .profile-row {
+            display: flex;
+            width: 100%;
+            gap: 32px;
+            align-items: flex-start;
+        }
+        .profile-pic {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            border: 4px solid var(--brown);
+            background: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            position: relative;
+        }
+        .profile-pic input[type="file"] {
+            display: none;
+        }
+        .profile-pic .edit-img-label {
+            display: none;
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--brown-dark);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            z-index: 2;
+            opacity: 0.95;
+            transition:  0.2s;
+        }
+        .profile-pic.editando .edit-img-label {
+            display: block;
+        }
+        .profile-pic img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        
+        .profile-pic svg {
+            width: 90%;
+            height: 90%;
+        }
+        .info-list {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .info-item {
+            background: var(--brown);
+            color: var(--white);
+            border-radius: 20px;
+            padding: 10px 24px;
+            font-size: 1.25rem;
+            letter-spacing: 1.5px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .info-item input {
+            font-family: 'Montserrat', Arial, sans-serif;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 10px;
+            padding: 6px 10px;
+            outline: none;
+            background: #fff;
+            color: var(--brown-dark);
+            width: 100%;
+            max-width: 350px;
+            box-sizing: border-box;
+        }
+        .info-item input:invalid {
+            border: 2px solid #e74c3c;
+            background: #fff0f0;
+        }
+        .info-item .error {
+            color: #e74c3c;
+            font-size: 0.95em;
+            margin-left: 8px;
+        }
+        
+        .info-item label {
+            min-width: 110px;
+            font-weight: 500;
+            color: var(--white);
+        }
+    
+        .edit-btn {
+            margin: 32px 0 0 0;
+            background: var(--brown);
+            border: none;
+            color: #fff;
+            font-size: 1.25rem;
+            font-family: 'Montserrat', Arial, sans-serif;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.2s, color 0.2s;
+            border-radius: 20px;
+            padding: 12px 36px;
+            box-shadow: 0 2px 8px #0001;
+        }
+        .edit-btn:hover {
+            background: var(--brown-dark);
+            color: #fff;
+        }
+        
+        .choco-bg {
+            position: fixed;
+            left: 0; right: 0; bottom: 0;
+            width: 100vw;
+            z-index: -1;
+            pointer-events: none;
+            height: 180px;
+            background: none;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        @media (max-width: 900px) {
+            .main-box {
+                padding: 24px 8px 16px 8px;
+            }
+            .profile-row {
+                flex-direction: column;
+                align-items: center;
+                gap: 18px;
+            }
+            .profile-pic {
+                width: 140px;
+                height: 140px;
+            }
+        }
+        @media (max-width: 600px) {
+            .header-bar {
+                font-size: 1.2rem;
+                height: 48px;
+                margin: 16px 8px 0 8px;
+            }
+            .main-box {
+                margin: 16px 8px 0 8px;
+            }
+            .main-box h2 {
+                font-size: 1.1rem;
+            }
+            .info-item {
+                font-size: 1rem;
+                padding: 8px 12px;
+            }
+            .edit-btn {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header-bar">
+        <button class="back-btn" title="Voltar">
+            <img src="../imagens/voltar.png" alt="Voltar" style="height: 72px; width: 72px; object-fit: contain; display: block;" />
+        </button>
+        Dados da Empresa
+    </div>
+    <div class="main-box">
+        <h2>Informações de Cadastro</h2>
+        <div class="profile-row">
+            <div class="profile-pic" id="profilePicBox">
+                <img id="profileImg" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='58' stroke='%238b6c5c' stroke-width='4' fill='%23e6f4fd'/><ellipse cx='60' cy='90' rx='50' ry='20' fill='%23b7e283'/><ellipse cx='60' cy='100' rx='40' ry='10' fill='%23a3d672'/><ellipse cx='60' cy='60' rx='40' ry='20' fill='%23d2f0fc'/><circle cx='40' cy='50' r='12' fill='%23fff'/><ellipse cx='80' cy='45' rx='18' ry='8' fill='%23fff'/></svg>" alt="Foto de perfil">
+                <label for="imgInput" class="edit-img-label" id="editImgLabel">Trocar imagem</label>
+                <input type="file" id="imgInput" accept="image/*">
+            </div>
+            <form class="info-list" id="infoForm" autocomplete="off" onsubmit="return false;">
+                <div class="info-item"><label for="cnpj">CNPJ:</label><span id="cnpjView">00.000.000/0000-00</span><input id="cnpjInput" name="cnpj" type="text" style="display:none" maxlength="18" pattern="\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}" required><span class="error" id="cnpjError"></span></div>
+                <div class="info-item"><label for="razao">Razão Social:</label><span id="razaoView">Empresa Exemplo Ltda</span><input id="razaoInput" name="razao" type="text" style="display:none" required minlength="3"><span class="error" id="razaoError"></span></div>
+                <div class="info-item"><label for="email">E-mail:</label><span id="emailView">contato@exemplo.com</span><input id="emailInput" name="email" type="email" style="display:none" required><span class="error" id="emailError"></span></div>
+                <div class="info-item"><label for="endereco">Endereço:</label><span id="enderecoView">Rua das Flores, 123 - Centro</span><input id="enderecoInput" name="endereco" type="text" style="display:none" required minlength="5"><span class="error" id="enderecoError"></span></div>
+            </form>
+        </div>
+        <button class="edit-btn" id="editBtn" onclick="toggleEdit()">Editar informações</button>
+    </div>
+    <div class="choco-bg">
+        <!-- Imagem de confete no rodapé -->
+        <img src="../imagens/confete.png" alt="confete.png" style="width:326.25%; max-width:3915px; height:auto; object-fit:contain; pointer-events:none; user-select:none;" draggable="false">
+    </div>
+</body>
+<script>
+// Máscara de CNPJ
+function maskCNPJ(value) {
+    return value
+        .replace(/\D/g, '')
+        .replace(/(\d{2})(\d)/, '$1.$2')
+        .replace(/(\d{3})(\d)/, '$1.$2')
+        .replace(/(\d{3})(\d)/, '$1/$2')
+        .replace(/(\d{4})(\d{1,2})$/, '$1-$2')
+        .substr(0, 18);
+}
+
+document.getElementById('cnpjInput').addEventListener('input', function(e) {
+    e.target.value = maskCNPJ(e.target.value);
+});
+
+// Redireciona corretamente ao clicar no botão voltar
+// (garante que o botão existe no DOM)
+document.addEventListener('DOMContentLoaded', function() {
+    var btn = document.querySelector('.back-btn');
+    if (btn) {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            window.location.href = 'painel.html';
+        });
+    }
+});
+
+// Validação dos campos
+function validarCampos() {
+    let valido = true;
+    // CNPJ
+    const cnpj = document.getElementById('cnpjInput').value;
+    const cnpjError = document.getElementById('cnpjError');
+    if (!/^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$/.test(cnpj)) {
+        cnpjError.textContent = 'CNPJ inválido';
+        valido = false;
+    } else {
+        cnpjError.textContent = '';
+    }
+    // Razão Social
+    const razao = document.getElementById('razaoInput').value;
+    const razaoError = document.getElementById('razaoError');
+    if (razao.trim().length < 3) {
+        razaoError.textContent = 'Mínimo 3 caracteres';
+        valido = false;
+    } else {
+        razaoError.textContent = '';
+    }
+    // Email
+    const email = document.getElementById('emailInput').value;
+    const emailError = document.getElementById('emailError');
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+        emailError.textContent = 'E-mail inválido';
+        valido = false;
+    } else {
+        emailError.textContent = '';
+    }
+    // Endereço
+    const endereco = document.getElementById('enderecoInput').value;
+    const enderecoError = document.getElementById('enderecoError');
+    if (endereco.trim().length < 5) {
+        enderecoError.textContent = 'Mínimo 5 caracteres';
+        valido = false;
+    } else {
+        enderecoError.textContent = '';
+    }
+    return valido;
+}
+
+// Exemplo de integração com backend (simulado)
+async function salvarNoBackend(dados) {
+    // Simulação de requisição
+    // Substitua por sua URL real e método adequado
+    try {
+        // await fetch('/api/empresa', { method: 'POST', body: JSON.stringify(dados), headers: { 'Content-Type': 'application/json' } });
+        await new Promise(resolve => setTimeout(resolve, 500)); // Simula delay
+        return true;
+    } catch (e) {
+        alert('Erro ao salvar no backend!');
+        return false;
+    }
+}
+// Imagem inicial SVG (igual ao SVG original)
+let imgPadrao = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='58' stroke='%238b6c5c' stroke-width='4' fill='%23e6f4fd'/><ellipse cx='60' cy='90' rx='50' ry='20' fill='%23b7e283'/><ellipse cx='60' cy='100' rx='40' ry='10' fill='%23a3d672'/><ellipse cx='60' cy='60' rx='40' ry='20' fill='%23d2f0fc'/><circle cx='40' cy='50' r='12' fill='%23fff'/><ellipse cx='80' cy='45' rx='18' ry='8' fill='%23fff'/></svg>";
+let imgAtual = imgPadrao;
+
+const profilePicBox = document.getElementById('profilePicBox');
+const profileImg = document.getElementById('profileImg');
+const imgInput = document.getElementById('imgInput');
+const editImgLabel = document.getElementById('editImgLabel');
+
+// Carrega a imagem do perfil do localStorage ao abrir a página
+(function() {
+    try {
+        var imgSalva = localStorage.getItem('perfil_imagem');
+        if (imgSalva) {
+            imgAtual = imgSalva;
+            profileImg.src = imgAtual;
+        }
+        // Carrega os outros campos do localStorage
+        var campos = ['cnpj','razao','email','endereco'];
+        campos.forEach(function(campo) {
+            var valor = localStorage.getItem('perfil_' + campo);
+            if (valor) {
+                dados[campo] = valor;
+                var span = document.getElementById(campo + 'View');
+                if (span) span.textContent = valor;
+                var input = document.getElementById(campo + 'Input');
+                if (input) input.value = valor;
+            }
+        });
+        // Atualiza os spans de visualização com os dados atuais
+        ['cnpj','razao','email','endereco'].forEach(function(campo) {
+            var span = document.getElementById(campo + 'View');
+            if (span) span.textContent = dados[campo];
+        });
+    } catch (e) {}
+})();
+
+imgInput.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            imgAtual = evt.target.result;
+            profileImg.src = imgAtual;
+        };
+        reader.readAsDataURL(file);
+    }
+});
+// Estado inicial dos dados (poderia vir de um backend futuramente)
+let dados = {
+    cnpj: localStorage.getItem('perfil_cnpj') || '00.000.000/0000-00',
+    razao: localStorage.getItem('perfil_razao') || 'Empresa Exemplo Ltda',
+    email: localStorage.getItem('perfil_email') || 'contato@exemplo.com',
+    endereco: localStorage.getItem('perfil_endereco') || 'Rua das Flores, 123 - Centro'
+};
+let editando = false;
+
+function toggleEdit() {
+    // Alterna o estado de edição
+    editando = !editando;
+    document.getElementById('editBtn').textContent = editando ? 'Salvar' : 'Editar informações';
+    document.getElementById('editBtn').classList.toggle('save', editando);
+    // Alterna classe para mostrar/esconder botão de editar imagem
+    if (editando) {
+        profilePicBox.classList.add('editando');
+        // Mostra inputs e esconde spans
+        ['cnpj','razao','email','endereco'].forEach(function(campo) {
+            document.getElementById(campo+'View').style.display = 'none';
+            document.getElementById(campo+'Input').style.display = '';
+            document.getElementById(campo+'Input').value = dados[campo];
+        });
+    } else {
+        profilePicBox.classList.remove('editando');
+        // Antes de salvar, valida
+        if (!validarCampos()) {
+            editando = true;
+            document.getElementById('editBtn').textContent = 'Salvar';
+            document.getElementById('editBtn').classList.add('save');
+            return;
+        }
+        // Salva os dados ao sair do modo edição
+        ['cnpj','razao','email','endereco'].forEach(function(campo) {
+            dados[campo] = document.getElementById(campo+'Input').value;
+            document.getElementById(campo+'View').textContent = dados[campo];
+            document.getElementById(campo+'View').style.display = '';
+            document.getElementById(campo+'Input').style.display = 'none';
+        });
+        // Salva imagem (simulação)
+        dados.imagem = imgAtual;
+        salvarNoBackend(dados);
+        // Salva todos os dados no localStorage
+        try {
+            localStorage.setItem('perfil_imagem', imgAtual);
+            localStorage.setItem('perfil_cnpj', dados.cnpj);
+            localStorage.setItem('perfil_razao', dados.razao);
+            localStorage.setItem('perfil_email', dados.email);
+            localStorage.setItem('perfil_endereco', dados.endereco);
+        } catch (e) {}
+    }
+}
+
+// Ao abrir a página, SEMPRE atualiza os spans de visualização com os dados do localStorage
+(function() {
+    try {
+        var campos = ['cnpj','razao','email','endereco'];
+        campos.forEach(function(campo) {
+            var valor = localStorage.getItem('perfil_' + campo);
+            if (valor) {
+                var span = document.getElementById(campo + 'View');
+                if (span) span.textContent = valor;
+            }
+        });
+    } catch (e) {}
+})();
+</script>
+</body>
+</html>

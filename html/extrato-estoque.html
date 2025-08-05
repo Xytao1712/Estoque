@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extrato do Estoque</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=DM+Sans:400,700&display=swap">
+    <style>
+        .print-area {
+            display: none;
+        }
+        /* --- LAYOUT DE IMPRESSÃO --- */
+        @media print {
+            body {
+                background: #fff !important;
+                margin: 0;
+                font-family: 'DM Sans', Arial, sans-serif;
+                color: #222;
+            }
+            .header-bar, .extrato-box, .footer-bar, .imprimir-btn, .total-estoque-label, .total-estoque-valor, .total-quantidade-label, .total-quantidade-valor, .assinatura-print {
+                display: none !important;
+            }
+            .print-area {
+                display: block !important;
+                width: 100%;
+                max-width: 800px;
+                margin: 0 auto;
+                padding: 0;
+            }
+            .print-header {
+                width: 100%;
+                margin-bottom: 16px;
+                position: relative;
+            }
+            .print-datetime {
+                position: absolute;
+                left: 0;
+                top: 0;
+                font-size: 1.05rem;
+                color: #222;
+                font-family: 'DM Sans', Arial, sans-serif;
+                font-weight: 400;
+            }
+            .print-title {
+                text-align: center;
+                font-family: 'Poppins', Arial, sans-serif;
+                font-size: 2.1rem;
+                font-weight: 700;
+                letter-spacing: 1.5px;
+                margin: 0 0 18px 0;
+                color: #222;
+            }
+            .print-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 18px;
+                font-family: 'DM Sans', Arial, sans-serif;
+                font-size: 1.08rem;
+            }
+            .print-table th, .print-table td {
+                border: 1px solid #b08a5a;
+                padding: 8px 10px;
+                text-align: center;
+                vertical-align: middle;
+            }
+            .print-table th {
+                background: #f5e3c6;
+                font-weight: 700;
+                font-size: 1.08rem;
+                color: #4e342e;
+            }
+            .print-table td {
+                background: #fff;
+                color: #222;
+                font-weight: 500;
+            }
+            .print-total-row td {
+                font-weight: 700;
+                font-size: 1.15rem;
+                background: #f5e3c6;
+                color: #4e342e;
+            }
+            .print-total-label {
+                text-align: left;
+                font-size: 1.15rem;
+                font-weight: 700;
+                color: #4e342e;
+                padding-right: 12px;
+            }
+            .print-total-value {
+                font-size: 1.15rem;
+                font-weight: 700;
+                color: #4e342e;
+            }
+            .print-quantidade {
+                margin-top: 8px;
+                font-size: 1.05rem;
+                color: #222;
+                font-family: 'DM Sans', Arial, sans-serif;
+                font-weight: 500;
+                text-align: left;
+            }
+        }
+        /* Fim do bloco de impressão */
+        .assinatura-print {
+            display: none;
+        }
+        .header-title {
+            display: inline-block;
+        }
+        .print-logo {
+            display: none;
+        }
+        body {
+            background: #fff6e6;
+            margin: 0;
+            font-family: 'DM Sans', Arial, sans-serif;
+        }
+        .header-bar {
+            background: #4e342e;
+            color: #fff;
+            border-radius: 20px;
+            margin: 32px auto 24px auto;
+            max-width: 90vw;
+            width: 95%;
+            padding: 12px 0;
+            text-align: center;
+            font-family: 'Poppins', Arial, sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            position: relative;
+        }
+        .header-bar .back-btn {
+            position: absolute;
+            left: 24px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+        }
+        .header-bar .back-btn img {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+            display: block;
+        }
+        .extrato-box {
+            background: #e7c7a0;
+            border-radius: 20px;
+            margin: 0 auto 32px auto;
+            max-width: 1200px;
+            width: 95%;
+            padding: 24px 18px 18px 18px;
+            box-sizing: border-box;
+            box-shadow: 0 2px 16px rgba(46,46,56,0.04);
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 60vh;
+        }
+        /* Barra de rolagem personalizada para extrato-box */
+        .extrato-box::-webkit-scrollbar {
+            width: 10px;
+            background: transparent;
+        }
+        .extrato-box::-webkit-scrollbar-thumb {
+            background: #4e342e;
+            border-radius: 8px;
+        }
+        .extrato-box::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        /* Firefox */
+        .extrato-box {
+            scrollbar-width: thin;
+            scrollbar-color: #4e342e transparent;
+        }
+        .extrato-table {
+            width: 100%;
+            min-width: 600px;
+            border-collapse: separate;
+            border-spacing: 0 0;
+            background: none;
+            font-family: 'DM Sans', Arial, sans-serif;
+        }
+        .extrato-table th, .extrato-table td {
+            font-size: 1.15rem;
+            color: #4e342e;
+            font-weight: 500;
+            text-align: center;
+            vertical-align: middle;
+            padding: 12px 0;
+        }
+        .extrato-table th {
+            color: #4e342e;
+            font-weight: 600;
+            background: #d7a86e;
+            border-bottom: 2px solid #b08a5a;
+            letter-spacing: 1px;
+        }
+        .extrato-table td {
+            background: #e7c7a0;
+        }
+        .extrato-table tr:not(:last-child) td {
+            border-bottom: 2px solid #8d6e63;
+        }
+        .extrato-table td {
+            font-size: 1.1rem;
+        }
+        .extrato-table td[colspan] {
+            text-align: left;
+        }
+        .footer-bar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 0;
+            margin: 0 auto;
+            max-width: 1200px;
+            width: 95%;
+            margin-bottom: 32px;
+        }
+        .imprimir-btn {
+            background: #d7a86e;
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            padding: 14px 48px;
+            font-size: 1.2rem;
+            font-family: 'Poppins', Arial, sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 2px;
+            margin-right: 12px;
+        }
+        .imprimir-btn:hover {
+            filter: brightness(0.95);
+        }
+        .total-estoque-label {
+            font-size: 1.3rem;
+            color: #4e342e;
+            font-family: 'DM Sans', Arial, sans-serif;
+            font-weight: 500;
+            margin-right: 12px;
+        }
+        .total-estoque-valor {
+            background: #4e342e;
+            color: #fff;
+            border-radius: 20px;
+            padding: 10px 36px;
+            font-size: 1.2rem;
+            font-family: 'Poppins', Arial, sans-serif;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        @media (max-width: 900px) {
+            .header-bar {
+                font-size: 1.3rem;
+            }
+            .extrato-box {
+                padding: 12px 2vw 12px 2vw;
+            }
+            .extrato-table th, .extrato-table td {
+                font-size: 1rem;
+                padding: 8px 0;
+            }
+            .footer-bar {
+                flex-direction: column;
+                gap: 18px;
+                align-items: flex-start;
+                width: 100%;
+            }
+            .imprimir-btn {
+                width: 100%;
+                margin-bottom: 8px;
+            }
+        }
+        @media (max-width: 600px) {
+            .extrato-box {
+                padding: 4px 0.5vw 4px 0.5vw;
+                border-radius: 10px;
+            }
+            .extrato-table th, .extrato-table td {
+                font-size: 0.92rem;
+                padding: 6px 0;
+            }
+            .footer-bar {
+                width: 100vw;
+                max-width: 100vw;
+                padding: 0 1vw;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .total-estoque-label {
+                font-size: 1.05rem;
+            }
+            .total-estoque-valor {
+                font-size: 1rem;
+                padding: 8px 18px;
+            }
+            .imprimir-btn {
+                width: 100%;
+                margin-bottom: 8px;
+            }
+        }
+        @media (max-width: 430px) {
+            .extrato-table th, .extrato-table td {
+                font-size: 0.8rem;
+                padding: 4px 0;
+            }
+            .header-bar {
+                font-size: 1rem;
+                padding: 8px 0;
+            }
+            .extrato-box {
+                padding: 2px 0.5vw 2px 0.5vw;
+                border-radius: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ÁREA DE IMPRESSÃO -->
+    <div class="print-area">
+        <div class="print-header">
+            <div class="print-title">Extrato de Estoque</div>
+        </div>
+        <table class="print-table">
+            <thead>
+                <tr>
+                    <th>Descrição</th>
+                    <th>Quantidade</th>
+                    <th>Código</th>
+                    <th>Est/Prat.</th>
+                    <th>Peso</th>
+                    <th>V. Unit.</th>
+                    <th>V. Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Chocolate granulado preto</td>
+                    <td>15</td>
+                    <td>001a7</td>
+                    <td>0013/0097</td>
+                    <td>80g</td>
+                    <td>R$10,90</td>
+                    <td>R$163,50</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr class="print-total-row">
+                    <td colspan="6" class="print-total-label">Total</td>
+                    <td class="print-total-value">R$163,50</td>
+                </tr>
+            </tfoot>
+        </table>
+        <div class="print-quantidade">Quantidade de itens em estoque: 15</div>
+    </div>
+    <div class="header-bar">
+        <button class="back-btn" onclick="window.location.href='painel.html'">
+            <img src="../imagens/voltar-laranja.png" alt="voltar-laranja">
+        </button>
+        <span class="header-title">Extrato do Estoque</span>
+        <img src="../imagens/logo-semfundo.png" alt="Logo" class="print-logo">
+    </div>
+    <div class="extrato-box">
+        <table class="extrato-table">
+            <thead>
+                <tr>
+                    <th>Quant.</th>
+                    <th>Código</th>
+                    <th>Estante/Prateleira</th>
+                    <th>Descrição</th>
+                    <th>Peso</th>
+                    <th>Valor unit.</th>
+                    <th>Valor total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>15</td>
+                    <td>001a7</td>
+                    <td>0013/0097</td>
+                    <td>Chocolate granulado preto</td>
+                    <td>80g</td>
+                    <td>R$10,90</td>
+                    <td>R$163,50</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="footer-bar">
+        <button class="imprimir-btn" onclick="window.print()">Imprimir</button>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; margin-left: auto; width: 100%; max-width: 600px;">
+            <div style="display: flex; align-items: center; gap: 12px; justify-content: flex-end;">
+                <span class="total-estoque-label">Valor total em estoque:</span>
+                <span class="total-estoque-valor" id="valorTotalEstoque">R$ 0,00</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px; margin-top: 4px; justify-content: flex-start; margin-left: -25%;">
+                <span class="total-quantidade-label">Total de itens:</span>
+                <span class="total-quantidade-valor" id="totalQuantidadeEstoque">0</span>
+            </div>
+        </div>
+        <div class="assinatura-print">projeto das gurias da 471</div>
+
+    </div>
+
+</body>
+<script>
+// Copia os dados da tabela da tela para a tabela de impressão antes de imprimir
+function atualizarTabelaImpressao() {
+    const tabelaTela = document.querySelector('.extrato-table tbody');
+    const tabelaImpressao = document.querySelector('.print-table tbody');
+    const tfootImpressao = document.querySelector('.print-table tfoot');
+    const divQuantidade = document.querySelector('.print-quantidade');
+    if (!tabelaTela || !tabelaImpressao) return;
+
+    // Limpa a tabela de impressão
+    tabelaImpressao.innerHTML = '';
+
+    let total = 0;
+    let quantidade = 0;
+
+    tabelaTela.querySelectorAll('tr').forEach(function(tr) {
+        const tds = tr.querySelectorAll('td');
+        if (tds.length === 7) {
+            // Monta a linha na ordem da impressão
+            const descricao = tds[3].textContent.trim();
+            const quant = tds[0].textContent.trim();
+            const codigo = tds[1].textContent.trim();
+            const estprat = tds[2].textContent.trim();
+            const peso = tds[4].textContent.trim();
+            const vunit = tds[5].textContent.trim();
+            const vtotal = tds[6].textContent.trim();
+
+            // Soma total e quantidade
+            let valor = vtotal.replace('R$', '').replace(/\./g, '').replace(',', '.').trim();
+            let num = parseFloat(valor);
+            if (!isNaN(num)) total += num;
+            let quantNum = parseInt(quant.replace(/\D/g, ''));
+            if (!isNaN(quantNum)) quantidade += quantNum;
+
+            // Cria a linha
+            const linha = document.createElement('tr');
+            linha.innerHTML = `
+                <td>${descricao}</td>
+                <td>${quant}</td>
+                <td>${codigo}</td>
+                <td>${estprat}</td>
+                <td>${peso}</td>
+                <td>${vunit}</td>
+                <td>${vtotal}</td>
+            `;
+            tabelaImpressao.appendChild(linha);
+        }
+    });
+
+    // Atualiza o total no tfoot
+    if (tfootImpressao) {
+        tfootImpressao.innerHTML = `<tr class="print-total-row"><td colspan="6" class="print-total-label">Total</td><td class="print-total-value">R$ ${total.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td></tr>`;
+    }
+    // Atualiza a quantidade
+    if (divQuantidade) {
+        divQuantidade.textContent = `Quantidade de itens em estoque: ${quantidade}`;
+    }
+}
+
+// Atualiza a tabela de impressão antes de abrir a janela de impressão
+window.addEventListener('beforeprint', atualizarTabelaImpressao);
+// Função para calcular e atualizar o valor total de cada linha
+function calcularValorTotalPorLinha() {
+    document.querySelectorAll('.extrato-table tbody tr').forEach(function(tr) {
+        const tds = tr.querySelectorAll('td');
+        if (tds.length === 7) {
+            // Pega quantidade e valor unitário
+            let quant = tds[0].textContent.trim().replace(/\D/g, '');
+            let valorUnit = tds[5].textContent.trim().replace('R$', '').replace(/\./g, '').replace(',', '.');
+            quant = parseFloat(quant);
+            valorUnit = parseFloat(valorUnit);
+            if (!isNaN(quant) && !isNaN(valorUnit)) {
+                const totalLinha = quant * valorUnit;
+                tds[6].textContent = 'R$ ' + totalLinha.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            }
+        }
+    });
+}
+
+// Função para somar todos os valores da coluna 'Valor total' da tabela
+function somarValorTotalEstoque() {
+    let total = 0;
+    document.querySelectorAll('.extrato-table tbody tr').forEach(function(tr) {
+        const tds = tr.querySelectorAll('td');
+        if (tds.length === 7) {
+            let valor = tds[6].textContent.trim();
+            valor = valor.replace('R$', '').replace(/\./g, '').replace(',', '.').trim();
+            const num = parseFloat(valor);
+            if (!isNaN(num)) total += num;
+        }
+    });
+    document.getElementById('valorTotalEstoque').textContent = 'R$ ' + total.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+
+// Função para somar todos os valores da coluna Quant.
+function somarTotalQuantidade() {
+    let total = 0;
+    document.querySelectorAll('.extrato-table tbody tr').forEach(function(tr) {
+        const tds = tr.querySelectorAll('td');
+        if (tds.length === 7) {
+            let quant = tds[0].textContent.trim().replace(/\D/g, '');
+            quant = parseInt(quant);
+            if (!isNaN(quant)) total += quant;
+        }
+    });
+    document.getElementById('totalQuantidadeEstoque').textContent = total;
+}
+
+// Executa ao carregar a página
+calcularValorTotalPorLinha();
+somarValorTotalEstoque();
+somarTotalQuantidade();
+</script>
+</html>
