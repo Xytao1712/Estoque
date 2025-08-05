@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - SweetOps</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Montserrat:700,400&display=swap">
+    <style>
+        body {
+            background: #fff;
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Montserrat', Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+        .btn-voltar {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 130px;
+            height: 130px;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            transition: none;
+            cursor: pointer;
+            text-decoration: none;
+            padding: 0;
+        }
+        .btn-voltar:hover {
+            background: transparent;
+            box-shadow: none;
+        }
+        .btn-voltar img {
+            display: block;
+            width: 115px;
+            height: 115px;
+            object-fit: contain;
+        }
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100vw;
+            min-height: 100vh;
+        }
+        .logo {
+            margin-top: 32px;
+            margin-bottom: 8px;
+        }
+        .logo svg {
+            width: 90px;
+            height: 90px;
+            display: block;
+            margin: 0 auto;
+        }
+        .login-title {
+            font-size: 3.2rem;
+            font-weight: 700;
+            color: #4e342e;
+            margin-bottom: 32px;
+            text-align: center;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            width: 440px;
+            max-width: 96vw;
+            background: #fff3e0;
+            border-radius: 18px;
+            box-shadow: 0 2px 16px rgba(78,52,46,0.07);
+            padding: 32px 24px 24px 24px;
+            box-sizing: border-box;
+        }
+        label {
+            font-size: 1.05rem;
+            color: #4e342e;
+            font-weight: 600;
+            margin-bottom: 6px;
+            margin-left: 4px;
+            letter-spacing: 0.12em;
+        }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 18px 18px;
+            border-radius: 20px;
+            border: 1.5px solid #4e342e;
+            background: #fffbf5;
+            color: #4e342e;
+            font-size: 1.35rem;
+            margin-bottom: 22px;
+            font-family: 'Montserrat', Arial, sans-serif;
+            box-sizing: border-box;
+            outline: none;
+            min-width: 0;
+        }
+        input[type="text"]::placeholder, input[type="password"]::placeholder {
+            color: #4e342e99;
+            opacity: 1;
+        }
+        .btn-login {
+            width: 100%;
+            background: #4e342e;
+            color: #fff3e0;
+            border: none;
+            border-radius: 20px;
+            padding: 28px 0;
+            font-size: 1.7rem;
+            font-family: 'Montserrat', Arial, sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            box-shadow: 0 2px 16px rgba(78,52,46,0.10);
+            letter-spacing: 0.01em;
+            transition: filter 0.18s, box-shadow 0.18s;
+            min-width: 0;
+        }
+        .btn-login:hover {
+            filter: brightness(1.08);
+            box-shadow: 0 4px 24px rgba(78,52,46,0.18);
+            background: #fff3e0;
+            color: #4e342e;
+        }
+        .confete-footer {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            overflow: hidden;
+        }
+        .confete-footer img {
+            width: 350vw;
+            min-width: 2200px;
+            max-width: none;
+            height: auto;
+            max-height: none;
+            opacity: 1;
+            filter: none;
+            object-fit: cover;
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+        @media (max-width: 900px) {
+            .confete-footer img {
+                width: 500vw;
+                min-width: 1800px;
+            }
+        }
+        @media (max-width: 600px) {
+            .confete-footer img {
+                width: 700vw;
+                min-width: 1200px;
+            }
+        }
+        @media (max-width: 900px) {
+            form {
+                width: 98vw;
+                max-width: 98vw;
+                padding: 18px 4vw 16px 4vw;
+                border-radius: 14px;
+            }
+            .confete-footer img {
+                max-height: 180px;
+            }
+        }
+        @media (max-width: 600px) {
+            .login-title {
+                font-size: 1.3rem;
+            }
+            .logo img {
+                width: 44px !important;
+                max-width: 30vw !important;
+            }
+            form {
+                width: 98vw;
+                max-width: 98vw;
+                padding: 8vw 2vw 6vw 2vw;
+                border-radius: 8px;
+            }
+            label {
+                font-size: 0.95rem;
+            }
+            input[type="text"], input[type="password"] {
+                font-size: 1rem;
+                padding: 10px 10px;
+                border-radius: 10px;
+            }
+            .btn-login {
+                font-size: 1.1rem;
+                padding: 12px 0;
+                border-radius: 10px;
+            }
+            .btn-voltar {
+                top: 2px;
+                left: 0px;
+                width: 84px;
+                height: 84px;
+            }
+            .btn-voltar img {
+                width: 74px;
+                height: 74px;
+            }
+            .confete-footer img {
+                max-height: 100px;
+            }
+        }
+        @media (max-width: 500px) {
+            .btn-voltar {
+                top: 1px;
+                left: 0px;
+                width: 54px;
+                height: 54px;
+            }
+            .btn-voltar img {
+                width: 48px;
+                height: 48px;
+            }
+            form {
+                width: 99vw;
+                max-width: 99vw;
+                padding: 4vw 1vw 2vw 1vw;
+                border-radius: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="telainicial.html" class="btn-voltar" title="Voltar para tela inicial">
+        <img src="../imagens/voltar.png" alt="Voltar" style="width:115px;height:115px;object-fit:contain;display:block;" />
+    </a>
+    <div class="login-container">
+        <div class="logo">
+            <img src="../imagens/logo.png" alt="Logo SweetOps" style="width:90px;max-width:30vw;display:block;margin:0 auto;" />
+        </div>
+        <div class="login-title">Login</div>
+        <form>
+            <label for="usuario">CNPJ OU E-MAIL</label>
+            <input type="text" id="usuario" name="usuario" placeholder="--.---.---/---- - --" required>
+            <label for="senha">SENHA</label>
+            <input type="password" id="senha" name="senha" placeholder="******" required>
+            <button type="submit" class="btn-login">entrar</button>
+        </form>
+    </div>
+    <div class="confete-footer">
+        <img src="../imagens/confete.png" alt="Confete">
+    </div>
+</body>
+</html>
